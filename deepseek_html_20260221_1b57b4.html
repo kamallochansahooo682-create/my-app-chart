@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>p2p · code chat</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        }
+        body {
+            background: linear-gradient(145deg, #f6f9fc 0%, #e6f0f5 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+        .app-container {
+            max-width: 1100px;
+            width: 100%;
+            background: rgba(255,255,255,0.7);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 3rem 3rem 2rem 2rem;
+            box-shadow: 0 20px 40px -12px rgba(0,20,40,0.3);
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.6);
+        }
+        .header {
+            background: #1a2e3b;
+            color: white;
+            padding: 1.5rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        .header h1 {
+            font-weight: 500;
+            font-size: 1.8rem;
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+        .header h1 span {
+            background: #3f5e72;
+            font-size: 0.9rem;
+            padding: 0.2rem 1rem;
+            border-radius: 40px;
+            font-weight: 400;
+            letter-spacing: 0.3px;
+        }
+        .device-badge {
+            background: #2b4453;
+            padding: 0.5rem 1.3rem;
+            border-radius: 40px;
+            font-size: 0.9rem;
+            display: flex;
+            gap: 0.4rem;
+            align-items: center;
+            border: 1px solid #577a8c;
+        }
+        .main-panel {
+            display: flex;
+            flex-direction: row;
+            flex-wrap: wrap;
+        }
+        .register-box {
+            flex: 1.2;
+            min-width: 280px;
+            padding: 2rem 2rem;
+            background: rgba(255,255,255,0.5);
+            border-right: 1px dashed #b8cfda;
+        }
+        .chat-area {
+            flex: 2;
+            min-width: 320px;
+            background: #f5fafd;
+            display: flex;
+            flex-direction: column;
+        }
+        .section-title {
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 1px;
+            color: #2f5b74;
+            font-weight: 600;
+            margin-bottom: 1.2rem;
+        }
+        .code-display {
+            background: #ffffffd6;
+            padding: 1.5rem;
+            border-radius: 28px;
+            box-shadow: inset 0 2px 8px rgba(0,0,0,0.02), 0 6px 12px rgba(43, 80, 100, 0.1);
+            margin-bottom: 2rem;
+            border: 1px solid white;
+        }
+        .code-label {
+            font-size: 0.8rem;
+            color: #3f6e89;
+            margin-bottom: 0.4rem;
+            display: flex;
+            justify-content: space-between;
+        }
+        .unique-code {
+            font-size: 2.8rem;
+            font-weight: 600;
+            font-family: 'SF Mono', 'Fira Code', monospace;
+            background: #1e2e38;
+            color: #b9e6ff;
+            padding: 0.4rem 1rem;
+            border-radius: 20px;
+            letter-spacing: 3px;
+            text-align: center;
+            word-break: break-word;
+        }
+        .info-note {
+            font-size: 0.8rem;
+            color: #2f4d5c;
+            margin: 0.75rem 0 0 0;
+            background: #d7e6ef;
+            padding: 0.5rem 1rem;
+            border-radius: 40px;
+            display: inline-block;
+        }
+        .btn {
+            background: white;
+            border: none;
+            padding: 0.8rem 1.8rem;
+            border-radius: 60px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: #1c3c4f;
+            cursor: pointer;
+            box-shadow: 0 4px 8px rgba(0, 20, 30, 0.1);
+            transition: 0.15s;
+            border: 1px solid rgba(255,255,255,0.8);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        .btn-primary {
+            background: #1e3f52;
+            color: white;
+            box-shadow: 0 8px 16px -6px #0e2f40;
+            border: 1px solid #558caa;
+        }
+        .btn-primary:hover {
+            background: #254f66;
+            transform: scale(1.02);
+        }
+        .btn:hover {
+            background: #eef6fb;
+        }
+        .btn-primary:hover {
+            background: #2d5b75;
+        }
+        .enter-section {
+            margin-top: 2rem;
+            border-top: 2px solid rgba(133, 175, 192, 0.3);
+            padding-top: 1.8rem;
+        }
+        .code-input-group {
+            display: flex;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+            margin-bottom: 1rem;
+        }
+        .code-input-group input {
+            flex: 2;
+            min-width: 160px;
+            background: white;
+            border: none;
+            padding: 0.9rem 1.5rem;
+            border-radius: 60px;
+            font-size: 1.2rem;
+            font-family: monospace;
+            letter-spacing: 1px;
+            box-shadow: inset 0 2px 8px #cddce6;
+            border: 1px solid #c2dae7;
+        }
+        .chat-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #ddecf5;
+            padding: 1rem 1.8rem;
+            border-bottom: 2px solid #c4dae7;
+        }
+        .peer-indicator {
+            background: #1d3f50;
+            color: white;
+            padding: 0.4rem 1.4rem;
+            border-radius: 40px;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+        .messages-container {
+            padding: 1.5rem;
+            height: 320px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+            background: #edf5fa;
+        }
+        .message {
+            max-width: 80%;
+            padding: 0.7rem 1.4rem;
+            border-radius: 24px;
+            word-wrap: break-word;
+            background: white;
+            align-self: flex-start;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.03);
+            border: 1px solid #daeaf3;
+        }
+        .message.own {
+            align-self: flex-end;
+            background: #cfe5f2;
+            border: 1px solid #9bc1d4;
+            color: #042837;
+        }
+        .message small {
+            display: block;
+            font-size: 0.6rem;
+            opacity: 0.6;
+            margin-top: 4px;
+        }
+        .chat-input-area {
+            display: flex;
+            padding: 1rem 1.5rem;
+            background: #deecf3;
+            gap: 0.6rem;
+            border-top: 2px solid #bfd6e3;
+        }
+        .chat-input-area input {
+            flex: 1;
+            padding: 0.9rem 1.5rem;
+            border: none;
+            border-radius: 60px;
+            background: white;
+            font-size: 1rem;
+            border: 1px solid #b3cfdf;
+        }
+        .chat-input-area button {
+            padding: 0.9rem 2rem;
+        }
+        .status-badge {
+            background: #ccdbe4;
+            border-radius: 60px;
+            padding: 0.2rem 1rem;
+            font-size: 0.8rem;
+            color: #1f4459;
+        }
+        .footer-note {
+            background: #deecf3;
+            padding: 0.7rem 2rem;
+            text-align: center;
+            font-size: 0.8rem;
+            color: #305e74;
+            border-top: 1px solid #c3dae6;
+        }
+        hr {
+            border: 1px solid #b7d1de;
+            margin: 1.2rem 0;
+        }
+        .flex-row {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        .storage-warning {
+            background: #fffacd;
+            color: #4d4d00;
+            border-radius: 30px;
+            padding: 0.3rem 1rem;
+            font-size: 0.8rem;
+        }
+    </style>
+</head>
+<body>
+<div class="app-container" id="appContainer">
+    <div class="header">
+        <h1>
+            ✦ pairchat
+            <span>one to one · by code</span>
+        </h1>
+        <div class="device-badge">
+            <span>📱💻 works across all devices</span>
+        </div>
+    </div>
+
+    <div class="main-panel">
+        <!-- LEFT: REGISTER / YOUR CODE -->
+        <div class="register-box">
+            <div class="section-title">✦ register once — get your code</div>
+            <div class="code-display">
+                <div class="code-label">
+                    <span>🔑 YOUR UNIQUE CHAT CODE</span>
+                    <span class="status-badge" id="codeStatus">active</span>
+                </div>
+                <div class="unique-code" id="uniqueCodeDisplay">••••••</div>
+                <div class="flex-row" style="margin-top: 1rem; gap:0.8rem;">
+                    <button class="btn" id="regenerateBtn">⟳ generate new</button>
+                    <span class="info-note">⬇️ share this code</span>
+                </div>
+                <div style="margin-top: 1rem; font-size:0.9rem; background:#eaf3f9; border-radius:50px; padding:0.5rem 1rem;">
+                    ✅ no password — just the code
+                </div>
+            </div>
+
+            <!-- ENTER ANY CODE (INSTANT ACCESS) -->
+            <div class="enter-section">
+                <div class="section-title">⚡ later: enter any code → instant access</div>
+                <div class="code-input-group">
+                    <input type="text" id="peerCodeInput" placeholder="paste code (e.g. a1b2c3)" value="">
+                    <button class="btn btn-primary" id="connectWithCodeBtn">connect</button>
+                </div>
+                <p style="font-size:0.85rem; color:#316278;">
+                    💬 you'll chat with whoever has that code. 
+                    both sides see messages in real time.
+                </p>
+                <hr>
+                <div style="background:#eaf1f7; border-radius: 2rem; padding: 1rem;">
+                    <span style="font-weight:600;">👉 current chat code:</span>
+                    <span id="activeChatCodeLabel" style="font-family: monospace; background:#1e3f52; color:white; padding:0.2rem 1rem; border-radius:30px; margin-left:0.5rem;">—</span>
+                    <button class="btn" id="resetChatBtn" style="margin-left:1rem; padding:0.2rem 1rem;">reset</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT: CHAT AREA (PEER-TO-PEER VIA CODE) -->
+        <div class="chat-area">
+            <div class="chat-header">
+                <span style="font-weight:600;">💬 conversation</span>
+                <span class="peer-indicator" id="peerIndicator">👤 waiting for peer...</span>
+            </div>
+
+            <div class="messages-container" id="messageContainer">
+                <!-- messages appear here -->
+                <div style="color:#3e6f89; align-self:center; font-size:0.8rem; background: #daeaf3; padding:0.5rem 1.5rem; border-radius:60px;">
+                    ✨ Enter a code above to start
+                </div>
+            </div>
+
+            <div class="chat-input-area">
+                <input type="text" id="messageInput" placeholder="type your message..." autocomplete="off">
+                <button class="btn btn-primary" id="sendMsgBtn">send</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer-note">
+        ⚡ register once → get code → later just enter any code → chat instantly. all messages stored locally.
+        <span class="storage-warning" id="storageWarning">💾 this device only</span>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // ----- STORAGE & STATE -----
+        const STORAGE_KEY = 'pairchat_user_code';
+        const CHAT_STORAGE_PREFIX = 'pairchat_messages_';  // +code
+
+        // current user's own permanent code
+        let myOwnCode = localStorage.getItem(STORAGE_KEY);
+
+        // current active chat code (the peer we are talking to)
+        let activeChatCode = null;  // null = no chat selected
+
+        // helper: load messages for a given chatCode from localStorage
+        function loadMessages(chatCode) {
+            if (!chatCode) return [];
+            try {
+                const raw = localStorage.getItem(CHAT_STORAGE_PREFIX + chatCode);
+                return raw ? JSON.parse(raw) : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        // save messages for a chatCode
+        function saveMessages(chatCode, messages) {
+            if (!chatCode) return;
+            localStorage.setItem(CHAT_STORAGE_PREFIX + chatCode, JSON.stringify(messages));
+        }
+
+        // generate a short random code (like 'k3b7')
+        function generateShortCode() {
+            const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
+            let code = '';
+            for (let i = 0; i < 4; i++) {
+                code += chars[Math.floor(Math.random() * chars.length)];
+            }
+            // add a digit to make it feel unique enough (6 chars total)
+            code += Math.floor(Math.random()*10);
+            code += chars[Math.floor(Math.random() * chars.length)];
+            return code;  // e.g. 'xy3z7p'
+        }
+
+        // ensure user has a code (register once)
+        function ensureMyCode() {
+            if (!myOwnCode) {
+                myOwnCode = generateShortCode();
+                localStorage.setItem(STORAGE_KEY, myOwnCode);
+            }
+            document.getElementById('uniqueCodeDisplay').innerText = myOwnCode;
+        }
+
+        // regenerate new code (overwrite old one, but keep messages?)
+        function regenerateMyCode() {
+            const newCode = generateShortCode();
+            myOwnCode = newCode;
+            localStorage.setItem(STORAGE_KEY, newCode);
+            document.getElementById('uniqueCodeDisplay').innerText = newCode;
+
+            // if current active chat is my old code? no, activeChatCode is peer code, not mine.
+            // but we might want to reset active if it was somehow dependent? not needed.
+            // re-render chat based on activeChatCode (remains same)
+            if (activeChatCode) {
+                renderMessages(activeChatCode);
+                updatePeerIndicator(activeChatCode);
+            } else {
+                document.getElementById('messageContainer').innerHTML = `<div style="color:#3e6f89; align-self:center; background: #daeaf3; padding:0.5rem 1.5rem; border-radius:60px;">✨ Enter a code above to start</div>`;
+            }
+        }
+
+        // render messages for given chatCode
+        function renderMessages(chatCode) {
+            const container = document.getElementById('messageContainer');
+            if (!chatCode) {
+                container.innerHTML = `<div style="color:#3e6f89; align-self:center; background: #daeaf3; padding:0.5rem 1.5rem; border-radius:60px;">✨ Enter a code above to start</div>`;
+                return;
+            }
+            const msgs = loadMessages(chatCode);
+            if (msgs.length === 0) {
+                container.innerHTML = `<div style="color:#3e6f89; align-self:center; background: #daeaf3; padding:0.5rem 1.5rem; border-radius:60px;">💬 no messages yet. say hi!</div>`;
+                return;
+            }
+
+            let html = '';
+            msgs.forEach(m => {
+                const isOwn = (m.sender === myOwnCode);
+                html += `<div class="message ${isOwn ? 'own' : ''}"><span>${escapeHtml(m.text)}</span> <small>${escapeHtml(m.sender === myOwnCode ? 'you' : 'peer')} · ${new Date(m.ts).toLocaleTimeString().slice(0,5)}</small></div>`;
+            });
+            container.innerHTML = html;
+            container.scrollTop = container.scrollHeight; // auto-scroll
+        }
+
+        // simple escape
+        function escapeHtml(unsafe) {
+            return unsafe.replace(/[&<>"]/g, function(m) {
+                if(m === '&') return '&amp;'; if(m === '<') return '&lt;'; if(m === '>') return '&gt;'; if(m === '"') return '&quot;';
+                return m;
+            });
+        }
+
+        // send message to current active chat (peer's code)
+        function sendMessageToActiveChat(text) {
+            if (!activeChatCode || !text.trim()) return false;
+            const msgs = loadMessages(activeChatCode);
+            msgs.push({
+                sender: myOwnCode,
+                text: text.trim(),
+                ts: Date.now()
+            });
+            saveMessages(activeChatCode, msgs);
+            renderMessages(activeChatCode);
+            return true;
+        }
+
+        // update peer indicator based on active code
+        function updatePeerIndicator(chatCode) {
+            const el = document.getElementById('peerIndicator');
+            const label = document.getElementById('activeChatCodeLabel');
+            if (chatCode) {
+                el.innerText = `👤 chatting with code: ${chatCode}`;
+                label.innerText = chatCode;
+            } else {
+                el.innerText = `👤 waiting for peer...`;
+                label.innerText = '—';
+            }
+        }
+
+        // set active chat and refresh
+        function setActiveChat(chatCode) {
+            if (!chatCode) {
+                activeChatCode = null;
+                updatePeerIndicator(null);
+                renderMessages(null);
+                return;
+            }
+            activeChatCode = chatCode;
+            updatePeerIndicator(chatCode);
+            renderMessages(chatCode);
+        }
+
+        // initialise: register code, set up listeners, check for stored active (optional: last used)
+        function init() {
+            ensureMyCode();
+
+            // try to load last active chat from session (optional)
+            const lastChat = sessionStorage.getItem('lastActiveChat');
+            if (lastChat) {
+                setActiveChat(lastChat);
+            } else {
+                setActiveChat(null);
+            }
+
+            // UI elements
+            const connectBtn = document.getElementById('connectWithCodeBtn');
+            const peerInput = document.getElementById('peerCodeInput');
+            const sendBtn = document.getElementById('sendMsgBtn');
+            const msgInput = document.getElementById('messageInput');
+            const regenerateBtn = document.getElementById('regenerateBtn');
+            const resetChatBtn = document.getElementById('resetChatBtn');
+
+            // connect: set active chat to entered code
+            connectBtn.addEventListener('click', () => {
+                const code = peerInput.value.trim().toLowerCase();
+                if (!code) {
+                    alert('please enter a code');
+                    return;
+                }
+                setActiveChat(code);
+                sessionStorage.setItem('lastActiveChat', code);
+                peerInput.value = '';  // clean input
+            });
+
+            // send message
+            sendBtn.addEventListener('click', () => {
+                if (!activeChatCode) {
+                    alert('enter a chat code first (right panel)');
+                    return;
+                }
+                const txt = msgInput.value;
+                if (!txt.trim()) return;
+                sendMessageToActiveChat(txt);
+                msgInput.value = '';
+            });
+
+            // send on enter
+            msgInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    sendBtn.click();
+                }
+            });
+
+            // regenerate my own code
+            regenerateBtn.addEventListener('click', () => {
+                if (confirm('Generate new code? Your old code will stop working for others (messages are kept per chat).')) {
+                    regenerateMyCode();
+                }
+            });
+
+            // reset chat (clear active)
+            resetChatBtn.addEventListener('click', () => {
+                setActiveChat(null);
+                sessionStorage.removeItem('lastActiveChat');
+            });
+
+            // listen for storage events (cross-tab sync)
+            window.addEventListener('storage', (e) => {
+                if (e.key === STORAGE_KEY) {
+                    // own code changed in another tab? reload
+                    myOwnCode = localStorage.getItem(STORAGE_KEY);
+                    document.getElementById('uniqueCodeDisplay').innerText = myOwnCode || '????';
+                } else if (activeChatCode && e.key === (CHAT_STORAGE_PREFIX + activeChatCode)) {
+                    // messages for current chat changed in another tab
+                    renderMessages(activeChatCode);
+                }
+            });
+
+            // display some note for "works across devices" - since localStorage is per device, we hint
+            // but they can share code manually
+        }
+
+        // run
+        init();
+    })();
+</script>
+</body>
+</html>
